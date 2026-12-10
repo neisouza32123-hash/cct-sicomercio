@@ -1,4 +1,4 @@
-const CACHE="cct-sicomercio-26-27-v2";
+const CACHE="cct-sicomercio-26-27-v3";
 const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","logo-sicomercio.png","organizar-escalas.html"];
 
 self.addEventListener("install", event => {

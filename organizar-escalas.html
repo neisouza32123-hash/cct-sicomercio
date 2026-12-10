@@ -30,6 +30,7 @@ th{background:#e7f0f7;font-size:.88rem}td input,td select{width:100%}.editor{min
   .sheet th{background:#e7f0f7;print-color-adjust:exact}.sheet .legend{margin-top:10px}
   .sheet .schedule{table-layout:fixed}.sheet .schedule th:nth-child(1){width:21%}.sheet .schedule th:nth-child(2){width:12%}
 }
+.pc-link{border:1px solid #9db2c3;border-radius:7px;padding:8px 12px;color:#073b61;background:white;font-weight:650;text-decoration:none}.pc-link:hover{text-decoration:underline}.pc-link:focus-visible{outline:3px solid #ba810e;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -45,6 +46,19 @@ th{background:#e7f0f7;font-size:.88rem}td input,td select{width:100%}.editor{min
 </div>
 <div class="actions"><button class="primary" id="downloadPdf">Baixar PDF do mural</button><button id="print">Imprimir mural</button><button id="export">Baixar cópia</button><button id="importButton">Abrir cópia</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
 <p id="status" role="status" aria-live="polite"></p>
+<details id="pcShare" style="margin-top:16px">
+<summary style="cursor:pointer;font-weight:700;color:#073b61">Baixar ou compartilhar a versão para Windows</summary>
+<p class="hint">Compartilhe o programa para PC. O link abre o download do ZIP e não inclui os dados da sua escala.</p>
+<div class="actions">
+<a id="pcDownload" class="pc-link" href="./Escala_Mensal_Sicomercio_FSA_PC.zip" download>Baixar versão para Windows</a>
+<button type="button" id="pcNative" hidden>Compartilhar</button>
+<a class="pc-link" id="pcWhatsApp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+<a class="pc-link" id="pcEmail">E-mail</a>
+<button type="button" id="pcCopy">Copiar link</button>
+</div>
+<label style="margin-top:12px">Link da versão para PC<input id="pcShareUrl" type="url" readonly></label>
+<p class="hint" id="pcShareStatus" role="status"></p>
+</details>
 </section>
 <section aria-labelledby="horarios"><h2 id="horarios">Horários dos turnos</h2><p class="hint">Preencha entrada e saída. Se houver intervalo, informe o início e o fim.</p>
 <div class="scroll"><table id="turnos"><thead><tr><th>Turno</th><th>Entrada</th><th>Início do intervalo</th><th>Fim do intervalo</th><th>Saída</th><th>Horas</th></tr></thead><tbody id="shifts"></tbody></table></div></section>
@@ -28976,5 +28990,41 @@ window.addEventListener('storage',event=>{
 });
 render();
 status(saved?'Os dados ficam neste navegador. Abra outro mês pelo seletor. Use Baixar cópia para fazer backup.':'Use Baixar cópia para guardar a escala.');
+</script>
+<script>
+(() => {
+  const get = id => document.getElementById(id);
+  const title = 'Escala Mensal para o Mural · Sicomércio Feira de Santana';
+  const message = 'Versão para Windows do organizador de escalas. Baixe e extraia o ZIP. Depois, abra ABRIR_ESCALA.bat ou o arquivo HTML.';
+  const url = 'https://neisouza32123-hash.github.io/cct-sicomercio/Escala_Mensal_Sicomercio_FSA_PC.zip';
+  const field = get('pcShareUrl');
+  const status = get('pcShareStatus');
+  const body = message + '\n\n' + url;
+  field.value = url;
+  get('pcWhatsApp').href = 'https://wa.me/?text=' + encodeURIComponent(body);
+  get('pcEmail').href = 'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+  const share = get('pcNative');
+  if (typeof navigator.share === 'function') {
+    share.hidden = false;
+    share.addEventListener('click', async () => {
+      status.textContent = '';
+      try {
+        await navigator.share({title, text: message, url});
+      } catch (error) {
+        if (error.name !== 'AbortError') status.textContent = 'Use WhatsApp, E-mail ou Copiar link.';
+      }
+    });
+  }
+  get('pcCopy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = 'Link copiado.';
+    } catch {
+      field.focus();
+      field.select();
+      status.textContent = 'Copie o link selecionado no campo acima.';
+    }
+  });
+})();
 </script>
 </body></html>
