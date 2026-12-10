@@ -1,5 +1,5 @@
-const CACHE="cct-sicomercio-26-27-v1";
-const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","logo-sicomercio.png"];
+const CACHE="cct-sicomercio-26-27-v2";
+const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","logo-sicomercio.png","organizar-escalas.html"];
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -17,14 +17,25 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.mode === "navigate") {
+    const scope = new URL(self.registration.scope);
+    const url = new URL(req.url);
+    if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
+    const cacheKey = new URL(url.pathname, scope.origin).href;
     event.respondWith(
       fetch(req)
-        .then(resp => {
-          const copy = resp.clone();
-          caches.open(CACHE).then(cache => cache.put("./", copy));
+        .then(async resp => {
+          if (resp.ok) {
+            const copy = resp.clone();
+            try {
+              const cache = await caches.open(CACHE);
+              await cache.put(cacheKey, copy);
+            } catch {
+              // A falha do cache não impede a resposta online.
+            }
+          }
           return resp;
         })
-        .catch(() => caches.match("./"))
+        .catch(() => caches.match(cacheKey))
     );
     return;
   }
